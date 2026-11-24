@@ -18,6 +18,7 @@ class CategoryResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'icon' => $this->icon,
+            'image' => $this->image,
             'slug' => $this->slug,
             'children' => $this->children,
         ];

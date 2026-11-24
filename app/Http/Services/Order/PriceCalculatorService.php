@@ -13,7 +13,7 @@ class PriceCalculatorService
     ) {}
     function productPrice($cartItem)
     {
-        if ($cartItem->size) {
+        if ($cartItem->size) { 
             $finalPrice = $cartItem->size->discount->final_price ?? $cartItem->size->price ?? 0;
             return $finalPrice;
         }

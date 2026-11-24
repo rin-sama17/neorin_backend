@@ -74,7 +74,7 @@ class PaymentController extends Controller
                 'message' => 'خطا در تایید تراکنش',
             ], 400);
         }
-        $order = Order::where('payment_id', $payment->id);
+        $order = Order::where('id', $payment->order_id);
         if (!$order) {
             return response()->json([
                 'success' => false,
@@ -82,9 +82,10 @@ class PaymentController extends Controller
             ], 400);
         }
         $order->update([
-            'order_status' => 'pending'
+            'order_status' => 'paid'
         ]);
-        // آپدیت وضعیت پرداخت
+        'pending','paid','processing','packed','shipped','delivered','cancelled'
+        
         $payment->update([
             'status' => 'paid',
             'ref_id' => $result['payment']['ref_id'] ?? null,
@@ -101,7 +102,7 @@ class PaymentController extends Controller
     public function getPayment($id)
     {
 
-        $payment = Payment::find($id)->where('user_id', 3)->first();
+        $payment = Payment::find($id)->where('user_id', 2)->first();
 
         if (!$payment) {
             return response()->json([

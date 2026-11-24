@@ -23,7 +23,8 @@ class StoreCategoryValueRequest extends FormRequest
     {
         return [
             'value' => "required|max:120|min:2",
-            'type' => "required|numeric|in:0,1",
+            'type' => "required|numeric|in:0,1",  
+
             'price'            => 'nullable|numeric|min:0',
             'category_attribute_id' => "required|min:1|exists:category_attributes,id",
             'status' => "required|numeric|in:0,1",
@@ -35,7 +36,7 @@ class StoreCategoryValueRequest extends FormRequest
             'value.required' => 'وارد کردن مقدار الزامی است.',
             'value.max' => 'مقدار نباید بیشتر از ۱۲۰ کاراکتر باشد.',
             'value.min' => 'مقدار باید حداقل ۲ کاراکتر باشد.',
-
+          
             'type.required' => 'نوع الزامی است.',
             'type.numeric' => 'نوع باید عددی باشد.',
             'type.in' => 'نوع فقط می‌تواند ۰ یا ۱ باشد.',

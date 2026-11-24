@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('description')->nullable();
             $table->string('slug')->nullable();
             $table->string('icon')->nullable();
+            $table->text('image');
             $table->foreignId('parent_id')->nullable()->constrained("categories")->onDelete("cascade")->onUpdate("cascade");
             $table->timestamps();
             $table->tinyInteger("status")->default(1)->comment("1=>enable , 0=>disable");

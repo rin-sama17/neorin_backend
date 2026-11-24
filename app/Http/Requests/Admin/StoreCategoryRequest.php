@@ -27,6 +27,7 @@ class StoreCategoryRequest extends FormRequest
             'status' => "required|numeric|in:0,1",
             'icon' => 'nullable|min:2|max:120',
             'parent_id' => "nullable|min:1|exists:categories,id",
+             'image'            => 'nullable|image|mimes:png,jpg,jpeg,gif|max:3000',
 
         ];
     }
@@ -40,6 +41,8 @@ class StoreCategoryRequest extends FormRequest
             'description.max' => 'توضیحات دسته‌بندی نباید بیشتر از 500 کاراکتر باشد.',
             'description.min' => 'توضیحات دسته‌بندی باید حداقل 5 کاراکتر داشته باشد.',
 
+  'image.max'            => 'حجم تصویر نباید بیشتر از 3MB باشد.',
+            'image.mimes'          => 'فرمت تصویر باید png، jpg، jpeg یا gif باشد.',
             'status.required' => 'وضعیت دسته‌بندی الزامی است.',
             'status.numeric' => 'وضعیت دسته‌بندی باید یک عدد باشد.',
             'status.in' => 'وضعیت دسته‌بندی باید 0 یا 1 باشد.',

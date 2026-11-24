@@ -10,6 +10,7 @@ use App\Http\Resources\Admin\Product\CategoryResource;
 use App\Models\Product\Category;
 use App\Traits\HttpResponses;
 use Illuminate\Http\Request;
+use App\Http\Services\Image\ImageService;
 
 class CategoryController extends Controller
 {
@@ -25,9 +26,18 @@ class CategoryController extends Controller
 
 
 
-    public function store(StoreCategoryRequest $request)
+    public function store(StoreCategoryRequest $request,ImageService $imageService)
     {
         $input = $request->all();
+        if ($request->hasFile('image')) {
+            $imageService->setExclusiveDirectory('images' . DIRECTORY_SEPARATOR . 'category-images');
+            $result = $imageService->save($request->image);
+            if ($result) {
+                $input['image'] = $result;
+            } else {
+                $this->error(null, 'خطا در ذخیره عکس', 400);
+            }
+        };
         $category=Category::create($input);
         return  new CategoryResource($category);
     }
@@ -44,9 +54,21 @@ class CategoryController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateCategoryRequest $request,Category $category)
+    public function update(UpdateCategoryRequest $request,Category $category,ImageService $imageService)
     {
         $input = $request->all();
+          if ($request->hasFile('image')) {
+            if (!empty($product->image)) {
+                $imageService->deleteDirectoryAndFiles($category->image['directory']);
+            }
+            $imageService->setExclusiveDirectory('images' . DIRECTORY_SEPARATOR . 'category-images');
+            $result = $imageService->save($request->image);
+
+            if ($result == false) {
+                return $this->error(null, 'خطا در فرایند اپلود عکس', 400);
+            }
+            $input['image'] = $result;
+        }  
         $category->update($input);
         return  new CategoryResource($category);
     }

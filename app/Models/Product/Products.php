@@ -83,7 +83,7 @@ class Products extends Model
    public function getActiveDiscount(): ?Discount
 {
     $now = now();
-
+ 
     $activeQuery = fn($q) => $q
         ->where('is_active', true)
         ->where(fn($q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', $now))

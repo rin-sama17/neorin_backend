@@ -26,9 +26,9 @@ class StoreSliderRequest extends FormRequest
         return [
             'image' =>  'required|max:3000|image|mimes:png,jpg,jpeg,gif',
             'title' => 'required|max:120|min:2|regex:/^[ا-یa-zA-Z0-9\-۰-۹ء-ي., ]+$/u',
-            'description' => 'required|min:2|max:700',
             'link' => 'required|max:120|min:2|url',
-            "type" => "nullable|numeric|in:0,1",
+            "type" => "require|numeric|in:0,1",
+            'description' => 'required_if:type,1|min:2|max:700',
             "status" => "nullable|numeric|in:0,1",
         ];
     }
