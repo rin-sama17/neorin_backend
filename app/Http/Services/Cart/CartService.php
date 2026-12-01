@@ -2,13 +2,14 @@
 
 namespace App\Http\Services\Cart;
 
+use App\Models\Product\CustomProductItem;
+use App\Models\Product\ProductSize;
 use App\Models\Shop\Cart;
 use App\Models\Shop\CartItem;
-use App\Models\Product\CustomProduct;
-use App\Models\Product\CustomProductItem;
 use App\Services\Order\Calculation\StrategyResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CartService
 {
@@ -18,17 +19,18 @@ class CartService
 
     public function productPrice(CartItem $cartItem): float
     {
-        if ($cartItem->size) {
-            $discount = $cartItem->product?->getActiveDiscount();
-            return $discount ? $discount->calculateFinalPrice($cartItem->size->price) : $cartItem->size->price;
+        // سایز انتخاب‌شده توسط ادمین حذف شده است
+        if ($cartItem->size_id && !$cartItem->size) {
+            return 0;
         }
+
+        $base = $cartItem->size?->price
+            ?? $cartItem->product?->price
+            ?? 0;
 
         $discount = $cartItem->product?->getActiveDiscount();
-        if ($discount) {
-            return $discount->calculateFinalPrice($cartItem->product?->price ?? 0);
-        }
 
-        return $cartItem->product?->price ?? 0;
+        return (float) ($discount ? $discount->calculateFinalPrice($base) : $base);
     }
 
     public function getOrCreate(Request $request): Cart
@@ -37,6 +39,41 @@ class CartService
             return Cart::firstOrCreate(['user_id' => auth()->id()]);
         }
         return Cart::firstOrCreate(['session_id' => $request->session()->getId()]);
+    }
+
+    /** size_id یعنی id ردیف product_sizes؛ باید متعلق به همین محصول باشد. */
+    private function resolveProductSize(array $data): ?ProductSize
+    {
+        if (empty($data['product_id'])) {
+            return null; // محصول سفارشی
+        }
+
+        if (empty($data['size_id'])) {
+            if (ProductSize::where('product_id', $data['product_id'])->exists()) {
+                throw ValidationException::withMessages([
+                    'size_id' => 'انتخاب سایز الزامی است',
+                ]);
+            }
+            return null;
+        }
+
+        return ProductSize::where('id', $data['size_id'])
+            ->where('product_id', $data['product_id'])
+            ->first()
+            ?? throw ValidationException::withMessages([
+                'size_id' => 'سایز انتخاب‌شده برای این محصول معتبر نیست',
+            ]);
+    }
+
+    private function assertStock(?ProductSize $ps, int $quantity): void
+    {
+        if ($ps && $ps->stock < $quantity) {
+            throw ValidationException::withMessages([
+                'quantity' => $ps->stock > 0
+                    ? "فقط {$ps->stock} عدد از این سایز موجود است"
+                    : 'این سایز ناموجود است',
+            ]);
+        }
     }
 
     private function makeSlug(array $data): string
@@ -72,12 +109,18 @@ class CartService
 
     public function add(Cart $cart, array $data): CartItem
     {
+        $ps = $this->resolveProductSize($data);
+        $data['size_id'] = $ps?->id;
+
         $slug = $this->makeSlug($data);
 
         $existing = $cart->items()->where('slug', $slug)->first();
         if ($existing) {
+            // موجودی داخل updateQuantity چک می‌شود
             return $this->updateQuantity($existing, $existing->quantity + $data['quantity']);
         }
+
+        $this->assertStock($ps, (int) $data['quantity']);
 
         $configuration = $data['configuration'] ?? [];
         if (!empty($data['custom_product_id'])) {
@@ -93,7 +136,7 @@ class CartService
         $item = $cart->items()->create([
             'item_type'     => $data['item_type'],
             'product_id'    => $data['product_id'] ?? null,
-            'size_id'       => $data['size_id']    ?? null,
+            'size_id'       => $ps?->id,
             'quantity'      => $data['quantity'],
             'slug'          => $slug,
             'configuration' => !empty($configuration) ? $configuration : null,
@@ -111,7 +154,7 @@ class CartService
 
         return $item->load([
             'product',
-            'size',
+            'size.size',
             'categoryValues.attribute',
             'categoryValues.categoryValue',
             'fabrics',
@@ -127,6 +170,8 @@ class CartService
             foreach ($items as $index => $item) {
                 try {
                     $added[] = $this->add($cart, $item);
+                } catch (ValidationException $e) {
+                    $failed[$index] = collect($e->errors())->flatten()->first();
                 } catch (\Exception $e) {
                     $failed[$index] = $e->getMessage();
                 }
@@ -142,6 +187,12 @@ class CartService
             $item->delete();
             return $item;
         }
+
+        if ($item->size_id) {
+            $item->loadMissing('size');
+            $this->assertStock($item->size, $quantity);
+        }
+
         $item->update(['quantity' => $quantity]);
         return $item->fresh();
     }
@@ -160,19 +211,31 @@ class CartService
     {
         $items = $cart->items()->with([
             'product',
-            'size',
+            'size.size',
             'fabrics',
             'categoryValues.attribute',
             'categoryValues.categoryValue',
         ])->get();
 
         $calculated = $items->map(function ($item) {
-            $discount = $item->product->getActiveDiscount();
+            // آیتم custom_product محصول ندارد
+            $discount = $item->product?->getActiveDiscount();
+            $ps       = $item->size; // ردیف product_sizes
+
+            // سایز حذف‌شده یا موجودی ناکافی یعنی آیتم قابل خرید نیست
+            $available = $item->item_type === 'custom_product'
+                ? true
+                : (
+                    $item->product
+                    && (int) $item->product->status === 1
+                    && (!$item->size_id || ($ps && $ps->stock >= $item->quantity))
+                );
 
             $itemData = [
                 'id'        => $item->id,
                 'slug'      => $item->slug,
                 'item_type' => $item->item_type,
+                'available' => (bool) $available,
                 'product' => $item->product ? [
                     'id'    => $item->product->id,
                     'title' => $item->product->title,
@@ -189,15 +252,18 @@ class CartService
                 'custom_product'  => null,
                 'custom_item'     => null,
                 'dimensions'      => $item->configuration['dimensions'] ?? null,
-                'size' => $item->size ? [
-                    'id'     => $item->size->id,
-                    'name'   => $item->size->name,
-                    'width'  => $item->size->width,
-                    'height' => $item->size->height,
-                    'price'  => $item->size->price,
+                'size' => $ps ? [
+                    'id'      => $ps->id,        // id ردیف product_sizes
+                    'size_id' => $ps->size_id,   // id کاتالوگ سایز
+                    'name'    => $ps->size?->name,
+                    'width'   => $ps->size?->width,
+                    'height'  => $ps->size?->height,
+                    'price'   => $ps->price,
+                    'stock'   => $ps->stock,
+                    'image'   => $ps->image,
                     'discount' => $discount ? [
                         'value'       => $discount->value,
-                        'final_price' => $discount->calculateFinalPrice($item->size->price),
+                        'final_price' => $discount->calculateFinalPrice($ps->price),
                     ] : null,
                 ] : null,
                 'fabrics' => $item->fabrics->map(fn($f) => [
@@ -249,13 +315,13 @@ class CartService
                         $itemData['breakdown']   = $breakdown;
                     }
                 }
-            } else {
-                $basePrice   = $this->productPrice($item);
-                $attrPrice   = $item->categoryValues
+            } elseif ($available) {
+                $basePrice = $this->productPrice($item);
+                $attrPrice = $item->categoryValues
                     ->filter(fn($a) => $a->category_value_id !== null)
                     ->sum(fn($a) => $a->categoryValue?->price ?? 0);
 
-                $unitPrice = $basePrice +   $attrPrice;
+                $unitPrice = $basePrice + $attrPrice;
                 $itemData['unit_price']  = $unitPrice;
                 $itemData['total_price'] = $unitPrice * $item->quantity;
             }

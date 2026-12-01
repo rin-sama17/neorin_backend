@@ -10,16 +10,21 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-    {
-        Schema::create('sizes', function (Blueprint $table) { 
-            $table->id();
-            $table->string('name');
+    { 
+        Schema::create('sizes', function (Blueprint $table) {
+            
+         $table->id();
+         
+
+              $table->string('name');
             $table->string("width");
             $table->string("height");
-            $table->foreignId('product_id')->constrained("products")->onDelete("cascade")->onUpdate("cascade");
-            $table->unsignedBigInteger('price');
-            $table->integer('stock')->default(0);
-            $table->text('image')->nullable();
+
+            // mattress, pillow, quilt, etc.
+            $table->string('type')->nullable();
+
+            $table->boolean('is_active')->default(true);
+            $table->unsignedInteger('sort_order')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
         $user = User::firstOrCreate(
             ['email' => 'okumura.rin.samaa@gmail.com'],
             ['mobile' => '09981393389'],
+            ['mobile_verified_at' => now()],
             ['name' => 'hossein']
         );
 

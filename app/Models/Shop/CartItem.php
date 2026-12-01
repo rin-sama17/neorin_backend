@@ -4,6 +4,7 @@ namespace App\Models\Shop;
 
 use App\Models\Product\Fabric;
 use App\Models\Product\Products;
+use App\Models\Product\ProductSize;
 use App\Models\Product\Size;
 use Illuminate\Database\Eloquent\Model;
 
@@ -23,7 +24,7 @@ class CartItem extends Model
 
     public function size()
     {
-        return $this->belongsTo(Size::class);
+        return $this->belongsTo(ProductSize::class);
     }
 
     public function fabrics()

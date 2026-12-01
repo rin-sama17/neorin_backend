@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('cart_id')->constrained()->cascadeOnDelete();
             $table->enum('item_type', ['product', 'custom_product']);
-            $table->foreignId('size_id')->nullable()->constrained("sizes")->onDelete("cascade")->onUpdate("cascade");
+            $table->foreignId('size_id')->nullable()->constrained("product_sizes")->onDelete("cascade")->onUpdate("cascade");
             $table->foreignId('product_id')->nullable()->constrained('products')->nullOnDelete();
             $table->unsignedInteger('quantity')->default(1);
             $table->string('slug')->index();

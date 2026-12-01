@@ -23,7 +23,7 @@ class ProductListResource extends JsonResource
                 'id' => $this->category->id,
                 'name' => $this->category->name,
             ]),
-            'sizes' => $this->whenLoaded('sizes', fn() => $this->sizes->map(fn($s) => [
+            'sizes' => $this->whenLoaded('sizes', fn() => $this->productSizes->map(fn($s) => [
                 'id' => $s->id,
                 'width' => $s->width,
                 'height' => $s->height,

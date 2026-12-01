@@ -17,6 +17,7 @@ return new class extends Migration
             $table->text('image');
             $table->tinyInteger("status")->default(1)->comment("1=>enable , 0=>disable");
             $table->softDeletes();
+            $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
         });
     }

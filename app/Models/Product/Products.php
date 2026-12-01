@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Product\Gallery;
 use App\Models\Product\Fabric;
-
+use App\Models\Product\ProductSize;
 class Products extends Model
 {
     use SoftDeletes, Sluggable, CascadeSoftDeletes;
@@ -60,13 +60,13 @@ class Products extends Model
     {
         return $this->belongsToMany(CategoryValue::class, 'product_category_value')->withTimestamps();
     }
-    public function sizes()
-    {
-        return $this->hasMany(Size::class, 'product_id');
-    }
+public function productSizes()
+{
+    return $this->hasMany(ProductSize::class, 'product_id');
+}
     public function gallery()
     {
-        return $this->hasMany(Gallery::class, 'product_id');
+        return $this->hasMany(Gallery::class, 'product_id')->orderBy('sort_order');
     }
     public function fabrics()
     {

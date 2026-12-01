@@ -16,7 +16,7 @@ class AddToCartRequest extends FormRequest
         return [
             'item_type'                         => 'required|in:product,custom_product',
             'product_id'                        => 'required_if:item_type,product|exists:products,id',
-            'size_id'                           => 'nullable|exists:sizes,id',
+            'size_id'                           => 'nullable|exists:product_sizes,id',
             'quantity'                          => 'required|integer|min:1|max:99',
             'fabric_ids'                        => 'required_if:item_type,custom_product|array',
             'fabric_ids.*'                      => 'exists:fabrics,id',

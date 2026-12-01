@@ -39,20 +39,18 @@ class ProductsResource extends JsonResource
                 'value'       => $discount->value,
                 'final_price' => $discount->calculateFinalPrice($this->price),
             ] : null,
-            'main_size_name'           => $this->main_size_name,
-            'width'          => $this->width,
-            'height'         => $this->height,
-            // سایزها با قیمت و تخفیف
-            'sizes' => $this->sizes->map(function ($size) use ($discount) {
+          
+            'sizes' => $this->productSizes->map(function ($size) use ($discount) {
                 $originalPrice = $size->price ?? $this->price;
                 return [
-                    'id'             => $size->id,
-                    'name'           => $size->name,
-                    'width'          => $size->width,
-                    'height'         => $size->height,
-                    'stock'          => $size->stock,
-                    'image'          => $size->image,
-                    'original_price' => $originalPrice,
+                'id'             => $size->id,          // id ردیف product_sizes
+    'size_id'        => $size->size_id,
+    'name'           => $size->size?->name,
+    'width'          => $size->size?->width,
+    'height'         => $size->size?->height,
+    'original_price' => $size->price,
+    'stock'          => $size->stock,
+    'image'          => $size->image,
                     'discount'       => $discount ? [
                         'value'       => $discount->value,
                         'final_price' => $discount->calculateFinalPrice($originalPrice),

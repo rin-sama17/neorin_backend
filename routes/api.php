@@ -121,7 +121,9 @@ Route::prefix('admin')->name("admin.")->middleware(['auth:sanctum'])->group(func
         Route::apiResource('category', CategoryController::class)->middleware('permission:categories');
         Route::apiResource('discounts', DiscountController::class)->middleware('permission:discounts');
         Route::apiResource('colors', ColorController::class)->middleware('permission:colors');
-        Route::apiResource('sizes', SizeController::class)->middleware('permission:sizes');
+        Route::post('sizes/reorder', [SizeController::class, 'reorder'])->middleware('permission:sizes');
+Route::patch('sizes/{size}/toggle', [SizeController::class, 'toggle'])->middleware('permission:sizes');
+Route::apiResource('sizes', SizeController::class)->middleware('permission:sizes');
         Route::apiResource('state', StateController::class)->middleware('permission:states');
         Route::apiResource('category-attribute', CategoryAttributeController::class)->middleware('permission:category-attributes');
         Route::apiResource('category-value', CategoryValueController::class)->middleware('permission:category-values');

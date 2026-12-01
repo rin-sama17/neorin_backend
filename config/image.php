@@ -15,5 +15,5 @@ return [
             'height' => 200
         ],
     ],
-    'default-current-index-image' => 'medium'
+    'default-current-index-image' => 'large'
 ];

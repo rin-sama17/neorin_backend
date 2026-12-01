@@ -9,22 +9,25 @@ class SizeResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $discount = $this->product?->getActiveDiscount();
-
         return [
-            'id'             => $this->id,
-            'name'           => $this->name,
-            "product"        => $this->product,
-            'width'          => $this->width,
-            'height'         => $this->height,
-            'stock'          => $this->stock,
-            'image'          => $this->image,
-            'original_price' => $this->price,
-            'discount'       => $discount ? [
-                'value'       => $discount->value,
-                'final_price' => $discount->calculateFinalPrice($this->price),
-            ] : null,
-            'deleted_at'     => $this->deleted_at,
-      ];
+            'id'         => $this->id,
+            'name'       => $this->name,
+            'width'      => $this->width,
+            'height'     => $this->height,
+            'type'       => $this->type,
+            'is_active'  => (bool) $this->is_active,
+            'sort_order' => $this->sort_order,
+
+            // فقط اگر جدول sizes ستون image دارد برگردانده می‌شود
+            'image'      => $this->when(
+                array_key_exists('image', $this->getAttributes()),
+                fn () => $this->image
+            ),
+
+            // تعداد محصولات استفاده‌کننده (فقط با withCount('productSizes') پر می‌شود)
+            'products_count' => $this->whenCounted('productSizes'),
+
+            'deleted_at' => $this->deleted_at,
+        ];
     }
 }
