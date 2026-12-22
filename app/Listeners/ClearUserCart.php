@@ -5,9 +5,8 @@ namespace App\Listeners;
 use app\Events\PaymentSucceeded;
 use App\Http\Services\Cart\CartService;
 use App\Models\Shop\Cart;
-use Illuminate\Contracts\Queue\ShouldQueue;
 
-class ClearUserCart implements ShouldQueue
+class ClearUserCart 
 {
     public function __construct(private CartService $cartService) {}
 

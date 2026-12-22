@@ -58,14 +58,18 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/{product}', [FavoriteProductsController::class, 'toggle'])->name('toggle');
     });
 
-    Route::prefix('orders')->group(function () {
-        Route::get('/',          [OrderController::class, 'index']);
-        Route::get('/{id}',      [OrderController::class, 'show']);
-        Route::post('/checkout', [OrderController::class, 'checkout']);
-    });
+   Route::prefix('orders')->group(function () {
+    Route::get('/',          [OrderController::class, 'index']);
+    Route::get('/{order}',   [OrderController::class, 'show'])->whereNumber('order');
+    Route::post('/checkout', [OrderController::class, 'checkout']);
+});
 
     Route::prefix('payment')->group(function () {
-        Route::get('/create', [PaymentController::class, 'createPayment'])->name('payment.create');
+        Route::get(
+    '/authority/{authority}',
+    [PaymentController::class, 'getPaymentByAuthority']
+);
+        Route::post('/create', [PaymentController::class, 'createPayment'])->name('payment.create');
         Route::get('/verify',         [PaymentController::class, 'verifyPayment'])->name('payment.verify');
         Route::get('/{id}',         [PaymentController::class, 'getPayment'])->name('payment.get');
     });

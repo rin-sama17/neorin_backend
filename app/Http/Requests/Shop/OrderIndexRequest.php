@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Shop;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class OrderIndexRequest extends FormRequest
 {
@@ -23,8 +24,9 @@ class OrderIndexRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status'   => ['nullable', 'in:pending,processing,shipped,delivered,cancelled'],
-            'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
+           'status' => ['nullable', Rule::in([
+    'pending', 'paid', 'processing', 'packed', 'shipped', 'delivered', 'cancelled',
+])], 'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
             'page'     => ['nullable', 'integer', 'min:1'],
         ];
     }

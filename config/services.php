@@ -38,6 +38,10 @@ return [
         'merchant_id' => env('ZARINPAL_MERCHANT_ID'),
         'base_url' => env("ZARINPAL_BASE_URL", "https://sandbox.zarinpal.com"),
 
-    ]
+    ],
+ 'zibal' => [
+        'merchant_id' => env('ZIBAL_MERCHANT_ID'),
+        'base_url' => env("ZIBAL_BASE_URL", "https://gateway.zibal.i"),
 
+    ]
 ];
